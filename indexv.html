@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia del Número e y Distribución Normal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            min-height: 100vh;
+            color: #333;
+            background-color: #f5f7fa;
+        }
+
+        /* Menú lateral */
+        .menu-lateral {
+            width: 250px;
+            background-color: #002147; /* Azul marino */
+            color: white;
+            display: flex;
+            flex-direction: column;
+            transition: width 0.3s;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+        }
+
+        .menu-lateral.collapsed {
+            width: 70px;
+        }
+
+        .logo {
+            padding: 25px 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .menu-lateral.collapsed .logo h1 {
+            display: none;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .menu-lista {
+            flex-grow: 1;
+            padding: 20px 0;
+            list-style: none;
+        }
+
+        .menu-item {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            color: #e0e0e0;
+            text-decoration: none;
+            transition: all 0.3s;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left: 4px solid #4dabf7;
+        }
+
+        .menu-item i {
+            font-size: 1.3rem;
+            margin-right: 15px;
+            min-width: 25px;
+        }
+
+        .menu-lateral.collapsed .menu-item span {
+            display: none;
+        }
+
+        .toggle-menu {
+            padding: 15px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            color: #e0e0e0;
+        }
+
+        .toggle-menu:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* Contenido principal */
+        .contenido {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .seccion {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .seccion.activa {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .titulo-seccion {
+            color: #002147;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #4dabf7;
+        }
+
+        .tarjeta {
+            background-color: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Historia del número e */
+        .contenido-historia {
+            line-height: 1.7;
+            font-size: 1.1rem;
+        }
+
+        .contenido-historia p {
+            margin-bottom: 20px;
+        }
+
+        .formula {
+            background-color: #f8f9fa;
+            border-left: 4px solid #4dabf7;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            overflow-x: auto;
+        }
+
+        /* Calculadora de distribución normal */
+        .calculadora {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .calculadora {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .entrada-datos {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .entrada-grupo {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .entrada-grupo label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #002147;
+        }
+
+        .entrada-grupo input {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .entrada-grupo input:focus {
+            outline: none;
+            border-color: #4dabf7;
+            box-shadow: 0 0 0 2px rgba(77, 171, 247, 0.2);
+        }
+
+        .boton-calcular {
+            background-color: #002147;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        .boton-calcular:hover {
+            background-color: #003366;
+        }
+
+        .resultado {
+            text-align: center;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .valor-resultado {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #002147;
+            margin: 20px 0;
+        }
+
+        .grafico-container {
+            grid-column: 1 / -1;
+            height: 300px;
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .referencia {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        /* Pie de página */
+        .pie-pagina {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .menu-lateral {
+                position: fixed;
+                height: 100vh;
+                left: -250px;
+            }
+            
+            .menu-lateral.mobile-open {
+                left: 0;
+            }
+            
+            .contenido {
+                width: 100%;
+            }
+            
+            .boton-menu-mobile {
+                display: block;
+                position: fixed;
+                top: 15px;
+                left: 15px;
+                background-color: #002147;
+                color: white;
+                border: none;
+                padding: 10px 15px;
+                border-radius: 4px;
+                font-size: 1.2rem;
+                cursor: pointer;
+                z-index: 99;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Menú lateral -->
+    <nav class="menu-lateral" id="menuLateral">
+        <div class="logo">
+            <i class="fas fa-calculator"></i>
+            <h1>Matemáticas</h1>
+        </div>
+        
+        <ul class="menu-lista">
+            <li>
+                <a href="#historia" class="menu-item active" id="btnHistoria">
+                    <i class="fas fa-history"></i>
+                    <span>Historia del Número e</span>
+                </a>
+            </li>
+            <li>
+                <a href="#distribucion" class="menu-item" id="btnDistribucion">
+                    <i class="fas fa-chart-bell-curve"></i>
+                    <span>Distribución Normal</span>
+                </a>
+            </li>
+            <li>
+                <a href="#formulas" class="menu-item" id="btnFormulas">
+                    <i class="fas fa-square-root-alt"></i>
+                    <span>Fórmulas Relacionadas</span>
+                </a>
+            </li>
+            <li>
+                <a href="#calculadora" class="menu-item" id="btnCalculadora">
+                    <i class="fas fa-calculator"></i>
+                    <span>Calculadora</span>
+                </a>
+            </li>
+        </ul>
+        
+        <div class="toggle-menu" id="toggleMenu">
+            <i class="fas fa-chevron-left"></i>
+            <span>Contraer menú</span>
+        </div>
+    </nav>
+    
+    <!-- Botón para móvil -->
+    <button class="boton-menu-mobile" id="btnMenuMobile">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Contenido principal -->
+    <main class="contenido">
+        <!-- Sección Historia del Número e -->
+        <section id="historia" class="seccion activa">
+            <h2 class="titulo-seccion">Breve historia del número \(e\)</h2>
+            
+            <div class="tarjeta">
+                <div class="contenido-historia">
+                    <p>El número \(e\), aproximadamente igual a \(2.71828\), comenzó a insinuarse en el siglo XVII en estudios sobre logaritmos e intereses compuestos. John Napier, al desarrollar sus tablas logarítmicas (1618), trabajó indirectamente con conceptos cercanos a \(e\), aunque sin identificarlo como constante específica.</p>
+                    
+                    <div class="formula">
+                        $$\lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n = e$$
+                    </div>
+                    
+                    <p>La primera aproximación reconocible surgió cuando Jacob Bernoulli analizó el límite del interés compuesto continuo: \(\lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n\). Sin embargo, la constante en sí permaneció implícita, sin nombre ni símbolo propio durante décadas.</p>
+                    
+                    <p>Fue Leonhard Euler, en el siglo XVIII, quien le dio su nombre y estableció sus propiedades fundamentales. En su trabajo <em>Introductio in analysin infinitorum</em> (1748), Euler no solo asignó la letra \(e\) a la constante, sino que demostró su irracionalidad, la expandió como serie infinita:</p>
+                    
+                    <div class="formula">
+                        $$e = \sum_{n=0}^{\infty} \frac{1}{n!} = 1 + \frac{1}{1!} + \frac{1}{2!} + \frac{1}{3!} + \cdots$$
+                    </div>
+                    
+                    <p>y la vinculó a la función exponencial \(e^x\). Además, Euler reveló la profunda conexión entre \(e\), la función exponencial y las funciones trigonométricas mediante la identidad:</p>
+                    
+                    <div class="formula">
+                        $$e^{i\theta} = \cos\theta + i\sin\theta$$
+                    </div>
+                    
+                    <p>que conduce a la célebre fórmula de Euler \(e^{i\pi} + 1 = 0\).</p>
+                    
+                    <p>Durante los siglos XIX y XX, el número \(e\) adquirió un papel central en el análisis matemático y la ciencia. Su definición formal se consolidó a través del análisis, reconociéndose como la base única de la exponencial cuya derivada es igual a sí misma:</p>
+                    
+                    <div class="formula">
+                        $$\frac{d}{dx}e^x = e^x$$
+                    </div>
+                    
+                    <p>Esta propiedad lo convirtió en piedra angular del cálculo diferencial e integral, las ecuaciones diferenciales, la teoría de probabilidades (distribución normal) y modelos de crecimiento en biología, física y economía, confirmando su estatus como una de las constantes matemáticas más universales.</p>
+                </div>
+            </div>
+            
+            <div class="referencia">
+                <p><strong>Referencia:</strong> Este texto está basado en el documento proporcionado en la solicitud, que describe la historia del número \(e\).</p>
+            </div>
+        </section>
+        
+        <!-- Sección Distribución Normal -->
+        <section id="distribucion" class="seccion">
+            <h2 class="titulo-seccion">Distribución Normal y el Número \(e\)</h2>
+            
+            <div class="tarjeta">
+                <h3>La función de densidad de probabilidad normal</h3>
+                <p>La distribución normal, también conocida como distribución gaussiana, es una de las distribuciones de probabilidad más importantes en estadística y ciencias naturales. Su función de densidad está definida por:</p>
+                
+                <div class="formula">
+                    $$f(x) = \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2}$$
+                </div>
+                
+                <p>Donde:</p>
+                <ul style="padding-left: 20px; margin-bottom: 20px; line-height: 1.6;">
+                    <li>\(\mu\) es la media de la distribución</li>
+                    <li>\(\sigma\) es la desviación estándar</li>
+                    <li>\(\pi\) es la constante pi (aproximadamente 3.14159)</li>
+                    <li>\(e\) es la constante de Euler (aproximadamente 2.71828)</li>
+                </ul>
+                
+                <p>Como podemos ver, el número \(e\) aparece en el núcleo de esta función exponencial, lo que demuestra su importancia fundamental en la teoría de probabilidades.</p>
+                
+                <h3 style="margin-top: 25px;">Propiedades de la distribución normal:</h3>
+                <ul style="padding-left: 20px; line-height: 1.6;">
+                    <li>Tiene forma de campana (campana de Gauss)</li>
+                    <li>Es simétrica respecto a su media \(\mu\)</li>
+                    <li>La media, mediana y moda coinciden</li>
+                    <li>El área bajo la curva es igual a 1</li>
+                    <li>Aproximadamente el 68% de los datos se encuentran a una desviación estándar de la media</li>
+                </ul>
+            </div>
+            
+            <div class="tarjeta">
+                <h3>Implementación en Python</h3>
+                <p>La función proporcionada en la solicitud calcula el valor de la función de densidad normal:</p>
+                
+                <div style="background-color: #f5f5f5; padding: 15px; border-radius: 4px; font-family: monospace; margin-bottom: 15px;">
+                    <code>
+                    def distribucionN(a, b, x):<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;y = (1/(a*math.sqrt(2*math.pi))) * math.exp((-0.5)*((x-b)/a)**2)<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;return y<br>
+                    <br>
+                    # Ejemplo de uso:<br>
+                    distribucionN(1, 0, 2)
+                    </code>
+                </div>
+                
+                <p>Nota: He corregido la expresión matemática en la función para que coincida con la fórmula correcta de la distribución normal. En la versión original había un pequeño error en el paréntesis.</p>
+            </div>
+        </section>
+        
+        <!-- Sección Fórmulas -->
+        <section id="formulas" class="seccion">
+            <h2 class="titulo-seccion">Fórmulas Relacionadas con \(e\)</h2>
+            
+            <div class="tarjeta">
+                <h3>Definiciones fundamentales de \(e\)</h3>
+                
+                <div class="formula">
+                    <strong>Límite fundamental:</strong><br>
+                    $$e = \lim_{n \to \infty} \left(1 + \frac{1}{n}\right)^n$$
+                </div>
+                
+                <div class="formula">
+                    <strong>Serie infinita:</strong><br>
+                    $$e = \sum_{n=0}^{\infty} \frac{1}{n!} = 1 + \frac{1}{1!} + \frac{1}{2!} + \frac{1}{3!} + \cdots$$
+                </div>
+                
+                <div class="formula">
+                    <strong>Integral definida:</strong><br>
+                    $$e = \int_{1}^{\infty} \frac{1}{x} dx$$
+                </div>
+                
+                <div class="formula">
+                    <strong>Propiedad exponencial:</strong><br>
+                    $$\frac{d}{dx}e^x = e^x$$
+                </div>
+            </div>
+            
+            <div class="tarjeta">
+                <h3>Fórmula de Euler</h3>
+                
+                <div class="formula">
+                    $$e^{i\theta} = \cos\theta + i\sin\theta$$
+                </div>
+                
+                <div class="formula">
+                    <strong>Identidad de Euler (caso especial cuando \(\theta = \pi\)):</strong><br>
+                    $$e^{i\pi} + 1 = 0$$
+                </div>
+                
+                <p>Esta identidad conecta cinco de los números más importantes en matemáticas: \(0\), \(1\), \(i\), \(\pi\) y \(e\).</p>
+            </div>
+            
+            <div class="tarjeta">
+                <h3>La distribución normal</h3>
+                
+                <div class="formula">
+                    <strong>Función de densidad:</strong><br>
+                    $$f(x) = \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2}$$
+                </div>
+                
+                <div class="formula">
+                    <strong>Distribución normal estándar (\(\mu = 0\), \(\sigma = 1\)):</strong><br>
+                    $$\varphi(x) = \frac{1}{\sqrt{2\pi}} e^{-\frac{1}{2}x^2}$$
+                </div>
+            </div>
+        </section>
+        
+        <!-- Sección Calculadora -->
+        <section id="calculadora" class="seccion">
+            <h2 class="titulo-seccion">Calculadora de Distribución Normal</h2>
+            
+            <div class="tarjeta">
+                <div class="calculadora">
+                    <div class="entrada-datos">
+                        <div class="entrada-grupo">
+                            <label for="media">Media (\(\mu\)):</label>
+                            <input type="number" id="media" step="any" value="0">
+                        </div>
+                        
+                        <div class="entrada-grupo">
+                            <label for="desviacion">Desviación estándar (\(\sigma\)):</label>
+                            <input type="number" id="desviacion" step="any" min="0.1" value="1">
+                        </div>
+                        
+                        <div class="entrada-grupo">
+                            <label for="valorX">Valor de \(x\):</label>
+                            <input type="number" id="valorX" step="any" value="0">
+                        </div>
+                        
+                        <button class="boton-calcular" id="calcular">Calcular densidad de probabilidad</button>
+                        
+                        <div class="referencia">
+                            <p><strong>Instrucciones:</strong> Ingresa los parámetros de la distribución normal y el valor \(x\) para calcular \(f(x)\). La función usa la fórmula:</p>
+                            <p>$$f(x) = \frac{1}{\sigma\sqrt{2\pi}} e^{-\frac{1}{2}\left(\frac{x-\mu}{\sigma}\right)^2}$$</p>
+                        </div>
+                    </div>
+                    
+                    <div class="resultado">
+                        <h3>Resultado:</h3>
+                        <div class="valor-resultado" id="resultado">0.3989</div>
+                        <p>Valor de la función de densidad de probabilidad en \(x\)</p>
+                        <div style="margin-top: 20px;">
+                            <p>Este valor representa la altura de la curva de la campana de Gauss en el punto \(x\).</p>
+                            <p>Para la distribución normal estándar (\(\mu = 0\), \(\sigma = 1\)), el valor máximo (en \(x = 0\)) es aproximadamente 0.3989.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="grafico-container">
+                    <h3>Representación gráfica de la distribución</h3>
+                    <canvas id="graficoDistribucion" width="800" height="250"></canvas>
+                </div>
+            </div>
+            
+            <div class="tarjeta">
+                <h3>Ejemplos predefinidos:</h3>
+                <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 15px;">
+                    <button class="ejemplo" data-mu="0" data-sigma="1" data-x="0" style="padding: 10px 15px; background-color: #e9ecef; border: none; border-radius: 4px; cursor: pointer;">Normal estándar en x=0</button>
+                    <button class="ejemplo" data-mu="0" data-sigma="1" data-x="1" style="padding: 10px 15px; background-color: #e9ecef; border: none; border-radius: 4px; cursor: pointer;">Normal estándar en x=1</button>
+                    <button class="ejemplo" data-mu="0" data-sigma="1" data-x="2" style="padding: 10px 15px; background-color: #e9ecef; border: none; border-radius: 4px; cursor: pointer;">Normal estándar en x=2</button>
+                    <button class="ejemplo" data-mu="10" data-sigma="2" data-x="10" style="padding: 10px 15px; background-color: #e9ecef; border: none; border-radius: 4px; cursor: pointer;">μ=10, σ=2, x=10</button>
+                    <button class="ejemplo" data-mu="5" data-sigma="1.5" data-x="6" style="padding: 10px 15px; background-color: #e9ecef; border: none; border-radius: 4px; cursor: pointer;">μ=5, σ=1.5, x=6</button>
+                </div>
+            </div>
+        </section>
+        
+        <div class="pie-pagina">
+            <p>Aplicación creada para mostrar la historia del número \(e\) y su aplicación en la distribución normal</p>
+            <p>Usando HTML, CSS y JavaScript unificados | Fórmulas renderizadas con MathJax</p>
+        </div>
+    </main>
+
+    <script>
+        // Inicializar MathJax para renderizar fórmulas matemáticas
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            }
+        };
+        
+        // Variables globales
+        let menuColapsado = false;
+        let grafico = null;
+        
+        // Inicialización cuando se carga la página
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar menú lateral
+            document.getElementById('toggleMenu').addEventListener('click', toggleMenu);
+            document.getElementById('btnMenuMobile').addEventListener('click', toggleMenuMobile);
+            
+            // Configurar navegación entre secciones
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    mostrarSeccion(targetId);
+                    
+                    // Actualizar menú activo
+                    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Cerrar menú en móvil si está abierto
+                    if (window.innerWidth <= 768) {
+                        document.getElementById('menuLateral').classList.remove('mobile-open');
+                    }
+                });
+            });
+            
+            // Configurar calculadora
+            document.getElementById('calcular').addEventListener('click', calcularDistribucion);
+            
+            // Configurar ejemplos predefinidos
+            document.querySelectorAll('.ejemplo').forEach(boton => {
+                boton.addEventListener('click', function() {
+                    const mu = parseFloat(this.getAttribute('data-mu'));
+                    const sigma = parseFloat(this.getAttribute('data-sigma'));
+                    const x = parseFloat(this.getAttribute('data-x'));
+                    
+                    document.getElementById('media').value = mu;
+                    document.getElementById('desviacion').value = sigma;
+                    document.getElementById('valorX').value = x;
+                    
+                    calcularDistribucion();
+                });
+            });
+            
+            // Inicializar gráfico
+            inicializarGrafico();
+            
+            // Calcular distribución inicial
+            calcularDistribucion();
+            
+            // Mostrar sección inicial
+            mostrarSeccion('historia');
+        });
+        
+        // Funciones del menú
+        function toggleMenu() {
+            const menu = document.getElementById('menuLateral');
+            const icono = document.querySelector('#toggleMenu i');
+            const texto = document.querySelector('#toggleMenu span');
+            
+            menuColapsado = !menuColapsado;
+            menu.classList.toggle('collapsed', menuColapsado);
+            
+            if (menuColapsado) {
+                icono.className = 'fas fa-chevron-right';
+                texto.textContent = 'Expandir menú';
+            } else {
+                icono.className = 'fas fa-chevron-left';
+                texto.textContent = 'Contraer menú';
+            }
+        }
+        
+        function toggleMenuMobile() {
+            document.getElementById('menuLateral').classList.toggle('mobile-open');
+        }
+        
+        // Funciones de navegación
+        function mostrarSeccion(idSeccion) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.seccion').forEach(seccion => {
+                seccion.classList.remove('activa');
+            });
+            
+            // Mostrar la sección seleccionada
+            document.getElementById(idSeccion).classList.add('activa');
+            
+            // Actualizar MathJax para renderizar fórmulas
+            if (MathJax.typeset) {
+                MathJax.typeset();
+            }
+            
+            // Si es la sección de calculadora, actualizar el gráfico
+            if (idSeccion === 'calculadora') {
+                setTimeout(() => {
+                    actualizarGrafico();
+                }, 100);
+            }
+        }
+        
+        // Funciones de la calculadora
+        function calcularDistribucion() {
+            // Obtener valores de entrada
+            const mu = parseFloat(document.getElementById('media').value) || 0;
+            const sigma = parseFloat(document.getElementById('desviacion').value) || 1;
+            const x = parseFloat(document.getElementById('valorX').value) || 0;
+            
+            // Calcular la distribución normal
+            const resultado = distribucionNormal(mu, sigma, x);
+            
+            // Mostrar resultado
+            document.getElementById('resultado').textContent = resultado.toFixed(4);
+            
+            // Actualizar gráfico
+            actualizarGrafico(mu, sigma, x);
+        }
+        
+        function distribucionNormal(mu, sigma, x) {
+            // Implementación de la función de densidad de probabilidad normal
+            const factor = 1 / (sigma * Math.sqrt(2 * Math.PI));
+            const exponente = -0.5 * Math.pow((x - mu) / sigma, 2);
+            return factor * Math.exp(exponente);
+        }
+        
+        // Funciones del gráfico
+        function inicializarGrafico() {
+            const canvas = document.getElementById('graficoDistribucion');
+            const ctx = canvas.getContext('2d');
+            
+            // Configurar tamaño del canvas
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = 250;
+        }
+        
+        function actualizarGrafico(mu = 0, sigma = 1, xValor = 0) {
+            const canvas = document.getElementById('graficoDistribucion');
+            const ctx = canvas.getContext('2d');
+            
+            // Ajustar tamaño del canvas
+            canvas.width = canvas.parentElement.clientWidth;
+            
+            // Limpiar canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Parámetros del gráfico
+            const ancho = canvas.width;
+            const alto = canvas.height;
+            const padding = 40;
+            const anchoUtil = ancho - 2 * padding;
+            const altoUtil = alto - 2 * padding;
+            
+            // Calcular rango de x para graficar
+            const xMin = mu - 4 * sigma;
+            const xMax = mu + 4 * sigma;
+            
+            // Calcular puntos de la curva
+            const puntos = [];
+            const paso = (xMax - xMin) / 100;
+            
+            for (let i = 0; i <= 100; i++) {
+                const x = xMin + i * paso;
+                const y = distribucionNormal(mu, sigma, x);
+                puntos.push({x, y});
+            }
+            
+            // Encontrar el valor máximo de y para escalar
+            const yMax = Math.max(...puntos.map(p => p.y));
+            
+            // Dibujar ejes
+            ctx.beginPath();
+            ctx.moveTo(padding, padding);
+            ctx.lineTo(padding, alto - padding);
+            ctx.lineTo(ancho - padding, alto - padding);
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            
+            // Dibujar la curva de distribución
+            ctx.beginPath();
+            for (let i = 0; i < puntos.length; i++) {
+                const x = padding + ((puntos[i].x - xMin) / (xMax - xMin)) * anchoUtil;
+                const y = alto - padding - (puntos[i].y / yMax) * altoUtil;
+                
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            ctx.strokeStyle = '#002147';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            // Dibujar línea vertical en el valor x seleccionado
+            const xGrafico = padding + ((xValor - xMin) / (xMax - xMin)) * anchoUtil;
+            const yValor = distribucionNormal(mu, sigma, xValor);
+            const yGrafico = alto - padding - (yValor / yMax) * altoUtil;
+            
+            ctx.beginPath();
+            ctx.moveTo(xGrafico, alto - padding);
+            ctx.lineTo(xGrafico, yGrafico);
+            ctx.strokeStyle = '#e74c3c';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            
+            // Dibujar punto en la curva
+            ctx.beginPath();
+            ctx.arc(xGrafico, yGrafico, 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#e74c3c';
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Agregar etiquetas
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('x = ' + xValor.toFixed(2), xGrafico, alto - padding + 20);
+            
+            ctx.textAlign = 'left';
+            ctx.fillText('f(x) = ' + yValor.toFixed(4), xGrafico + 10, yGrafico - 10);
+            
+            // Etiquetas de ejes
+            ctx.textAlign = 'center';
+            ctx.fillText('x', ancho - padding + 10, alto - padding);
+            ctx.fillText('f(x)', padding - 10, padding - 10);
+            
+            // Etiquetas de valores en eje x
+            ctx.font = '12px Arial';
+            for (let i = -3; i <= 3; i++) {
+                const valorX = mu + i * sigma;
+                const xPos = padding + ((valorX - xMin) / (xMax - xMin)) * anchoUtil;
+                ctx.fillText(valorX.toFixed(1), xPos, alto - padding + 15);
+                
+                // Líneas punteadas para desviaciones estándar
+                if (i !== 0) {
+                    ctx.beginPath();
+                    ctx.moveTo(xPos, alto - padding);
+                    ctx.lineTo(xPos, padding);
+                    ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+                    ctx.lineWidth = 1;
+                    ctx.setLineDash([2, 3]);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            }
+            
+            // Título del gráfico
+            ctx.font = 'bold 16px Arial';
+            ctx.fillStyle = '#002147';
+            ctx.fillText(`Distribución Normal (μ = ${mu}, σ = ${sigma})`, ancho / 2, padding - 10);
+        }
+        
+        // Redibujar gráfico cuando cambia el tamaño de la ventana
+        window.addEventListener('resize', function() {
+            if (document.getElementById('calculadora').classList.contains('activa')) {
+                actualizarGrafico();
+            }
+        });
+    </script>
+</body>
+</html>
